@@ -1,0 +1,29 @@
+name: template-check
+
+# Proves that `copier update` still brings a new release into a project.
+# This file belongs to Template only and is never copied (see copier.yml).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  copier-update:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install copier==9.19.2
+
+      - run: python tests/copier_update_test.py
