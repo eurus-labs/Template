@@ -19,7 +19,7 @@
 > Start a repository with Copier, not with "Use this template", which cannot take later changes:
 >
 > ```sh
-> python -m pip install copier
+> python -m pip install --upgrade copier
 > copier copy gh:eurus-labs/Template my-project   # a new repository; commit it
 > copier update                                   # later, on a clean branch
 > git diff --check                                # must print nothing
@@ -28,6 +28,8 @@
 > `copier update` merges `AGENTS.md`, the `commits` workflow and other shared files with your changes.
 > `README.md`, `CHANGELOG.md`, `LICENSE`, `.gitignore` and `.livingprocess/model-choice.md` are written
 > once and then yours; if you delete one, the next update brings it back.
+> Check `git status` for deleted files too: an update removes a shared file that Template deleted,
+> without a conflict, even if you had edited it.
 >
 > In Template itself, a change reaches projects only after a new `vX.Y.Z` tag on `main`.
 >
