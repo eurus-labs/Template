@@ -204,12 +204,16 @@ class CopierUpdateTest(unittest.TestCase):
         append(commits, PROJECT_JOB)
 
         for name in WRITE_ONCE:
-            (self.project / name).write_bytes(
-                f"The project's own {name}\n".encode("utf-8")
+            path = self.project / name
+            first_line = path.read_bytes().split(b"\n")[0].rstrip(b"\r")
+            replace_once(
+                path,
+                first_line.decode("utf-8"),
+                f"The project's own {name}",
             )
 
         # Later files of the project that share a name with excluded ones.
-        (self.project / "tests").mkdir()
+        (self.project / "tests").mkdir(exist_ok=True)
         (self.project / "tests" / "test_project.py").write_bytes(b"# project test\n")
         commit_all(self.project, "feat: project changes")
 
@@ -246,6 +250,12 @@ class CopierUpdateTest(unittest.TestCase):
 
         result = self.update()
         self.assertEqual(result.returncode, 0, describe(result))
+        for name, content in own.items():
+            self.assertEqual(
+                (self.project / name).read_bytes(),
+                content,
+                f"{name} is no longer byte-equal to what the project wrote",
+            )
         check = self.diff_check()
         self.assertEqual(check.returncode, 0, describe(check))
         self.assertIn("_commit: v1.1.0", read(self.project / ANSWERS))
@@ -262,12 +272,6 @@ class CopierUpdateTest(unittest.TestCase):
         ):
             self.assertIn(text, commits, f"{COMMITS} lost or never got {text!r}")
 
-        for name, content in own.items():
-            self.assertEqual(
-                (self.project / name).read_bytes(),
-                content,
-                f"{name} is no longer byte-equal to what the project wrote",
-            )
         self.assertEqual(
             [path.name for path in (self.project / "tests").iterdir()],
             ["test_project.py"],
