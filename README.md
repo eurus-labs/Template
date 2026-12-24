@@ -8,6 +8,15 @@
 > 3. Add your build and test jobs under [`.github/workflows/`](.github/workflows/). The `commits`
 >    workflow already checks pull request titles and commit messages.
 > 4. Check the copyright line in [`LICENSE`](LICENSE).
+> 5. If the repository will hold code, add the Clerk check: run `setup_repo.py` of the
+>    `run-living-process` skill (living-process plugin,
+>    [eurus-labs/Skills](https://github.com/eurus-labs/Skills)), where `<Skills>` is your checkout of it:
+>
+>    ```
+>    python <Skills>/plugins/living-process/skills/run-living-process/scripts/setup_repo.py --root <repo>
+>    ```
+>
+> This copy of the template is made once: later changes in Template do not arrive by themselves.
 >
 > Issue forms, the pull request template, `CONTRIBUTING.md` and `SECURITY.md` come from the
 > organization's [.github](https://github.com/eurus-labs/.github) repository. Add your own only when this
