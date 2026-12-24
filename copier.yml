@@ -1,0 +1,40 @@
+# Copier template for eurus-labs repositories. The commands are in README.md.
+#
+# `copier update` merges every file of this template into a project, except the
+# write-once files below. Projects get the newest tag only, so release a change
+# by tagging main (vX.Y.Z); a merge without a tag reaches nobody.
+#
+# After v1.0.0, leave the placeholder lines of "This Repository" in AGENTS.md
+# alone: every project rewrites them, so a change there conflicts everywhere.
+
+# Older versions merge Template's changes into the write-once files on update:
+# 9.11.3 fails tests/copier_update_test.py and 9.12.0 passes it.
+_min_copier_version: "9.12.0"
+
+# Where a project records the template version it follows.
+_answers_file: .copier-answers.yml
+
+# Written once, then the project's own. A leading slash means the root file only,
+# so a nested file of the same name is still merged.
+_skip_if_exists:
+  - /README.md
+  - /CHANGELOG.md
+  - /LICENSE
+  - /.gitignore
+  # Its own script keeps this copy equal to its source; two writers would not.
+  - /.livingprocess/model-choice.md
+
+# Setting this replaces Copier's own list, so the first eight lines restate it.
+# Without them a project would receive this file; Copier skips .git itself.
+_exclude:
+  - "copier.yaml"
+  - "copier.yml"
+  - "~*"
+  - "*.py[co]"
+  - "__pycache__"
+  - ".git"
+  - ".DS_Store"
+  - ".svn"
+  # These test Template itself and are of no use in a project.
+  - "/tests"
+  - "/.github/workflows/template-check.yml"

@@ -67,6 +67,8 @@ Use Problem → Design → Predict → Build → Validate → Learn.
 - Reuse verified capabilities before adding new abstractions or dependencies.
 - Keep responsibilities and interfaces clear. If delegating, give the goal, inputs, output contract, allowed scope, and acceptance checks; review returned artifacts rather than trusting completion summaries.
 - Keep requirements, assumptions, decisions, and observed results distinct in the PR description (and `docs/` for lasting design). Do not rely on conversation memory as the only record.
+- Shared rules arrive from Template with `copier update`: run it on a clean work branch and review the result as a pull request. Never edit `.copier-answers.yml` by hand.
+- After `copier update`, run `git diff --check` before staging: Copier exits 0 even when it leaves conflict markers. Resolve them until it prints nothing.
 
 ## Choosing a Model
 
