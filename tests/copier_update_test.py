@@ -30,6 +30,10 @@ AGENTS = "AGENTS.md"
 COMMITS = ".github/workflows/commits.yml"
 ANSWERS = ".copier-answers.yml"
 TEMPLATE_ONLY = ("copier.yml", "tests", ".github/workflows/template-check.yml")
+# Same names as anchored patterns in copier.yml, one folder down: a leading slash
+# there must keep matching the root only.
+NESTED_README = "sub/README.md"
+NESTED_TEST = "sub/tests/x.txt"
 
 TEMPLATE_RULE = "- Rule changed by the template release."
 PROJECT_RULE = "- Rule added by the project."
@@ -162,6 +166,10 @@ class CopierUpdateTest(unittest.TestCase):
 
         self.template.mkdir()
         copy_working_tree(self.template)
+        for name in (NESTED_README, NESTED_TEST):
+            path = self.template / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"Nested file of the first release.\n")
         git(self.template, "init", "--quiet")
         commit_all(self.template, "feat: first release")
         git(self.template, "tag", "v1.0.0")
@@ -174,11 +182,11 @@ class CopierUpdateTest(unittest.TestCase):
         commit_all(self.project, "chore: start from the template")
 
     def release(self):
-        """Tag v1.1.0: a rule, a workflow line and every write-once file change."""
+        """Tag v1.1.0: change a rule, a workflow line and both kinds of README."""
         agents = self.template / AGENTS
         replace_once(agents, first_bullet(agents, "## Response Style"), TEMPLATE_RULE)
         replace_once(self.template / COMMITS, OLD_RUNNER, NEW_RUNNER)
-        for name in WRITE_ONCE:
+        for name in (*WRITE_ONCE, NESTED_README):
             append(self.template / name, "\nAdded by the template release.\n")
         commit_all(self.template, "feat: second release")
         git(self.template, "tag", "v1.1.0")
@@ -240,7 +248,7 @@ class CopierUpdateTest(unittest.TestCase):
             self.assertFalse(
                 (self.project / name).exists(), f"{name} was copied into the project"
             )
-        for name in (AGENTS, COMMITS, *WRITE_ONCE):
+        for name in (AGENTS, COMMITS, *WRITE_ONCE, NESTED_README, NESTED_TEST):
             self.assertTrue((self.project / name).is_file(), f"{name} was not copied")
 
     def test_update_merges_shared_files_and_keeps_the_projects_own(self):
@@ -259,6 +267,12 @@ class CopierUpdateTest(unittest.TestCase):
         check = self.diff_check()
         self.assertEqual(check.returncode, 0, describe(check))
         self.assertIn("_commit: v1.1.0", read(self.project / ANSWERS))
+
+        self.assertIn(
+            "Added by the template release.",
+            read(self.project / NESTED_README),
+            f"{NESTED_README} was not updated",
+        )
 
         agents = read(self.project / AGENTS)
         for text in (TEMPLATE_RULE, PROJECT_RULE, PROJECT_SECTION):
